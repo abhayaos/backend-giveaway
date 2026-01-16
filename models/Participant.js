@@ -51,5 +51,10 @@ const participantSchema = new mongoose.Schema({
 
 // Index for efficient querying
 participantSchema.index({ userId: 1, giveawayId: 1 }, { unique: true });
+participantSchema.index({ userId: 1 });
+participantSchema.index({ giveawayId: 1 });
+participantSchema.index({ enteredAt: 1 });
+participantSchema.index({ isWinner: 1 });
+participantSchema.index({ createdAt: 1 });
 
 module.exports = mongoose.model('Participant', participantSchema);

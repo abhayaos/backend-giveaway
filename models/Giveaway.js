@@ -30,7 +30,16 @@ const giveawaySchema = new mongoose.Schema({
   },
   maxEntries: {
     type: Number,
-    default: 1000
+    required: true
+  },
+  winnerCount: {
+    type: Number,
+    required: true
+  },
+  organizer: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
   },
   startDate: {
     type: Date,
@@ -40,22 +49,6 @@ const giveawaySchema = new mongoose.Schema({
     type: Date,
     required: true
   },
-  winnerCount: {
-    type: Number,
-    default: 1
-  },
-  winners: [{
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    },
-    prize: String,
-    claimed: {
-      type: Boolean,
-      default: false
-    },
-    claimedAt: Date
-  }],
   isActive: {
     type: Boolean,
     default: true
@@ -81,9 +74,40 @@ const giveawaySchema = new mongoose.Schema({
     type: String,
     enum: ['draft', 'active', 'completed', 'cancelled'],
     default: 'active'
-  }
+  },
+  winners: [{
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    prize: String,
+    claimed: {
+      type: Boolean,
+      default: false
+    },
+    claimedAt: Date
+  }],
+  entriesCount: {
+    type: Number,
+    default: 0
+  },
+  thumbnail: {
+    type: String,
+    default: null
+  },
+  images: [{
+    type: String
+  }]
 }, {
   timestamps: true
 });
+
+// Indexes for efficient querying
+giveawaySchema.index({ isActive: 1, endDate: 1 });
+giveawaySchema.index({ organizer: 1 });
+giveawaySchema.index({ endDate: 1 });
+giveawaySchema.index({ createdAt: 1 });
+giveawaySchema.index({ isCompleted: 1 });
+giveawaySchema.index({ status: 1 });
 
 module.exports = mongoose.model('Giveaway', giveawaySchema);
