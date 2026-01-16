@@ -51,31 +51,30 @@ exports.registerUser = async (req, res) => {
       }
     };
 
-    jwt.sign(
+    // Use jwt.sign with Promise instead of callback to avoid potential crashes
+    const token = jwt.sign(
       payload,
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRE },
-      (err, token) => {
-        if (err) throw err;
-        res.json({
-          token,
-          user: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            phone: user.phone,
-            role: user.role,
-            referralCode: user.referralCode,
-            referralEarnings: user.referralEarnings,
-            totalReferrals: user.totalReferrals
-          }
-        });
-      }
+      { expiresIn: process.env.JWT_EXPIRE }
     );
 
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        referralCode: user.referralCode,
+        referralEarnings: user.referralEarnings,
+        totalReferrals: user.totalReferrals
+      }
+    });
+
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    console.error('Registration error:', err.message);
+    res.status(500).json({ msg: 'Server error during registration' });
   }
 };
 
@@ -98,6 +97,11 @@ exports.loginUser = async (req, res) => {
       return res.status(400).json({ msg: 'Invalid credentials' });
     }
 
+    // Check if organizer and approved
+    if (user.role === 'organizer' && !user.isApproved) {
+      return res.status(401).json({ msg: 'Account pending admin approval' });
+    }
+
     // Generate JWT
     const payload = {
       user: {
@@ -105,31 +109,30 @@ exports.loginUser = async (req, res) => {
       }
     };
 
-    jwt.sign(
+    // Use jwt.sign with Promise instead of callback to avoid potential crashes
+    const token = jwt.sign(
       payload,
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRE },
-      (err, token) => {
-        if (err) throw err;
-        res.json({
-          token,
-          user: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            phone: user.phone,
-            role: user.role,
-            referralCode: user.referralCode,
-            referralEarnings: user.referralEarnings,
-            totalReferrals: user.totalReferrals
-          }
-        });
-      }
+      { expiresIn: process.env.JWT_EXPIRE }
     );
 
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        referralCode: user.referralCode,
+        referralEarnings: user.referralEarnings,
+        totalReferrals: user.totalReferrals
+      }
+    });
+
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    console.error('Login error:', err.message);
+    res.status(500).json({ msg: 'Server error during login' });
   }
 };
 
@@ -141,8 +144,8 @@ exports.getUserProfile = async (req, res) => {
     const user = await User.findById(req.user.id).select('-password');
     res.json(user);
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    console.error('Profile error:', err.message);
+    res.status(500).json({ msg: 'Server error fetching profile' });
   }
 };
 
