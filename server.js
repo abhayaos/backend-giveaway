@@ -61,7 +61,11 @@ app.use(cors({
     'http://localhost:5173',
     'http://localhost:5174',
     'http://localhost:8080',
-    'http://localhost:4173'
+    'http://localhost:4173',
+    'https://backend-giveaway.vercel.app', // Production backend URL
+    'https://giveaway-platform-seven.vercel.app', // Frontend deployment URL
+    'https://giveaway-steel.vercel.app', // Additional frontend deployment
+    'https://giveaway.abhayabikramshahi.xyz' // Custom domain
   ],
   credentials: true
 }));
